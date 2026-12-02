@@ -1,0 +1,26 @@
+# Runs on the EC2 server: the app plus Caddy for HTTPS. The image comes from the private ECR repository.
+# SITE_ADDRESS (for example 13-53-1-2.sslip.io) is read from /opt/foxelli/.env.
+services:
+  app:
+    image: __ECR__:latest
+    restart: unless-stopped
+    environment:
+      EPISODE_VISION: gemini            # visitors paste their own Gemini key; the server stores none
+      EPISODE_RATE_PER_MIN: "6"
+    mem_limit: 3g
+    volumes:
+      - jobs:/data/jobs
+    expose: ["8000"]
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS}
+    ports: ["80:80", "443:443"]
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+    depends_on: [app]
+volumes:
+  jobs:
+  caddy_data:

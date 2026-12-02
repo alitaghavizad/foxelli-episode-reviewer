@@ -1,0 +1,50 @@
+# Model ids and prices are placeholders. Verify against the official Gemini pricing page before deploying.
+provider: gemini
+models:
+  bulk: gemini-3.8-flash         # strategist pass, judge
+  verify: gemini-3.8-flash       # switch to a stronger tier only if the bake-off shows it pays for itself
+  judge: gemini-3.8-flash        # evaluation judge: kept fixed so scores stay comparable when the reviewer model changes
+prices_usd_per_million_tokens:
+  # Conservative: the higher of the prices seen on Google's pages (introductory pricing was lower). Verify.
+  gemini-3.8-flash: {input: 1.50, output: 7.50}
+  gemini-3.7-flash: {input: 1.50, output: 7.50}
+  # Gemini 4 tiers: sources disagree (Carbon and Argon reported as $2/$10 promo, then $4/$20); the higher figure is used. Verify.
+  gemini-4-carbon: {input: 4.00, output: 20.00}
+  gemini-4-argon: {input: 4.00, output: 20.00}
+  gemini-4-neon: {input: 3.00, output: 15.00}
+  gemini-4-hydrogen: {input: 1.50, output: 7.50}
+tokens:
+  image: 560            # assumed tokens per verification image, refine from real usage
+  video_per_second: 95  # measured: about 90 per second at the default 1 fps (video plus audio)
+  prompt_overhead: 400
+  output_per_verdict: 120
+limits:
+  cost_cap_usd: 0.40
+  max_upload_mb: 250
+  max_duration_s: 240   # real examples run 87 to 210 s
+  max_candidates_verified: 40
+strategist:                 # the core reviewer pass (SPEC section 19)
+  window_s: 90              # long windows keep episode-level context (what was established earlier)
+  overlap_s: 12
+  lenses: [0]               # video review lenses: 0 viewer clarity, 1 shots and pacing, 2 performance and look. Default is the cheap single call (SPEC section 21)
+  passes: 1                 # number of video lenses (kept in step with `lenses`; used by the cost estimate)
+  thinking: low             # model thinking level; default thinking is slow and billed as output
+  consensus: false          # lens passes look for different things, so agreement between them is not required
+  min_support: 1
+  temperature: 0.6
+  clip_width: 360           # clips sent to the model are downscaled; the model samples frames anyway
+  clip_fps: 12
+  video_fps: 0              # 0 = model default (1 fps). 2 fps was tried: no better matches, 30 to 50 percent slower and dearer
+  frames_pass: false        # blind-viewer pass over one frame per shot (cheap, about 260 tokens per frame)
+  audio_pass: false         # audio-only pass: voice, delivery, VO level (about 32 tokens per second)
+  category_weight: {clarity: 1.15, performance: 1.1, audio: 1.1, visual_defect: 1.0, story: 1.0, continuity: 1.0, shot_choice: 0.9, edit_suggestion: 0.9, pacing: 0.8}
+  dedupe_window_s: 2.0
+  dedupe_similarity: 0.45
+  max_per_min: 8
+  min_total: 8
+  style_examples: 14        # few-shot strategist notes in the prompt (from config/style_examples.json if present)
+  series_chars: 5500        # cap on series-bible text in each request (characters are listed first)
+  cast_images: 6
+detectors:                  # the real notes are mostly editorial; detectors now mostly feed the model as evidence
+  as_issues: [flash_frame, no_audio, silent_track]   # detector findings that are reported on their own
+  heavy: false              # lip-sync, hand and face-mesh checks: slow and found nothing the strategists wrote about

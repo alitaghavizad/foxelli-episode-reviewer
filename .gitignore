@@ -1,0 +1,14 @@
+__pycache__/
+.venv/
+*.pyc
+backend/models/
+backend/.pytest_cache/
+jobs/
+.env
+eval/data/episodes/
+eval/results/
+*.log
+microdrama-review-examples/
+config/style_examples.json
+infra/.deployed
+private/

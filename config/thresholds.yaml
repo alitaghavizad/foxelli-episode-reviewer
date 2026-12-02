@@ -1,0 +1,43 @@
+shots:
+  min_shot_s: 0.35
+  hist_cut_z: 6.0
+  hist_cut_abs: 0.35
+  analysis_width: 160
+face:
+  min_conf: 0.8
+  drift_cosine: 0.45       # cosine similarity below this between same-character faces => candidate
+  same_character_cosine: 0.363   # SFace recommended cosine threshold for "same person"
+outfit:
+  hist_distance: 0.55
+  hair_distance: 0.55
+continuity:
+  same_scene_corr: 0.55
+  brightness_delta: 0.18
+  color_shift: 0.12
+  layout_outlier_ratio: 0.55
+  min_matches: 25
+glitch:
+  diff_z: 9.0
+  min_gap_s: 0.5
+hands:
+  max_hands_per_frame: 4
+  segment_ratio_low: 0.25
+  segment_ratio_high: 3.2
+face_distortion:
+  asymmetry: 0.22
+audio:
+  loudness_jump_db: 6.0
+  cut_discontinuity_db: 14.0
+  silence_db: -55.0
+  speech_db: -38.0
+  voice_distance: 1.6
+  lipsync_min_corr: 0.05
+story:
+  hook_window_s: 3.0
+  slow_stretch_s: 6.0
+  slow_motion_diff: 0.004
+merge:
+  window_s: 1.5
+  max_issues: 25
+verify:
+  min_confidence: 0.55

@@ -1,0 +1,27 @@
+[
+  {
+    "timecode": 6.0,
+    "category": "continuity",
+    "severity": "minor"
+  },
+  {
+    "timecode": 12.0,
+    "category": "audio",
+    "severity": "minor"
+  },
+  {
+    "timecode": 16.0,
+    "category": "audio",
+    "severity": "minor"
+  },
+  {
+    "timecode": 17.5,
+    "category": "visual_defect",
+    "severity": "critical"
+  },
+  {
+    "timecode": 20.0,
+    "category": "audio",
+    "severity": "critical"
+  }
+]

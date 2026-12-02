@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Episode Reviewer</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="top">
+    <h1>Episode Reviewer</h1>
+    <p class="tagline">Upload a microdrama episode and get timecoded review notes.</p>
+  </header>
+
+  <main>
+    <p id="demo-banner" class="banner" hidden>Demo mode: the server uses an offline reviewer and needs no key.</p>
+
+    <section id="setup" aria-labelledby="setup-h">
+      <h2 id="setup-h" class="visually-hidden">Set up a review</h2>
+
+      <div class="field" id="key-field">
+        <label for="key">Gemini API key</label>
+        <div class="row">
+          <input id="key" type="password" autocomplete="off" spellcheck="false" placeholder="Paste your key">
+          <button type="button" id="key-toggle" class="secondary" aria-pressed="false">Show</button>
+          <button type="button" id="key-forget" class="secondary">Forget</button>
+        </div>
+        <p class="help">Your key pays for the model calls. It is kept in this tab only, sent over HTTPS with your upload, held in server memory during the review, and never stored or logged.
+          <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">Get a key</a></p>
+      </div>
+
+      <div class="field">
+        <label for="file">Episode video</label>
+        <input id="file" type="file" accept="video/*">
+        <p class="help" id="limits">One vertical episode, up to a few minutes.</p>
+        <p class="error" id="file-error" role="alert" hidden></p>
+      </div>
+
+      <details class="optional">
+        <summary>Series context (optional)</summary>
+        <p class="help">If you have it, the series bible and character images let the review compare this episode with the show's look and tone.</p>
+        <div class="field">
+          <label for="series">Series bible (series.json)</label>
+          <input id="series" type="file" accept=".json,application/json">
+        </div>
+        <div class="field">
+          <label for="cast">Character reference images</label>
+          <input id="cast" type="file" accept="image/*" multiple>
+          <p class="help">Name each file after the character. Up to 6 images.</p>
+        </div>
+      </details>
+
+      <div id="estimate" class="estimate" hidden aria-live="polite"></div>
+
+      <div class="actions">
+        <button type="button" id="run" disabled>Review episode</button>
+      </div>
+      <p class="error" id="run-error" role="alert" hidden></p>
+    </section>
+
+    <section id="progress" hidden aria-live="polite" aria-labelledby="progress-h">
+      <h2 id="progress-h">Reviewing</h2>
+      <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="bar-fill"></span></div>
+      <p id="progress-msg" class="help">Starting</p>
+      <ol id="stages" class="stages"></ol>
+    </section>
+
+    <section id="results" hidden aria-labelledby="results-h">
+      <div class="results-head">
+        <h2 id="results-h">Review</h2>
+        <button type="button" id="again" class="secondary">Review another episode</button>
+      </div>
+      <div class="split">
+        <div class="player">
+          <video id="player" controls playsinline preload="metadata"></video>
+          <p id="now" class="help"></p>
+        </div>
+        <div class="issues">
+          <div class="filters" id="filters" role="group" aria-label="Filter by category"></div>
+          <p id="summary" class="help"></p>
+          <ul id="issue-list" class="issue-list"></ul>
+          <p id="empty" class="empty" hidden>No issues found in this episode.</p>
+        </div>
+      </div>
+      <details class="usage">
+        <summary>Cost and timing</summary>
+        <div id="usage"></div>
+      </details>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,27 @@
+services:
+  app:
+    build: .
+    restart: unless-stopped
+    environment:
+      EPISODE_VISION: ${EPISODE_VISION:-gemini}   # "mock" runs offline, with no key and no model calls
+      EPISODE_RATE_PER_MIN: "6"
+    mem_limit: ${APP_MEM_LIMIT:-4g}               # set to 2g to test the smaller instance
+    cpus: ${APP_CPUS:-2}
+    volumes:
+      - jobs:/data/jobs
+    expose: ["8000"]
+    ports: ["${APP_PORT:-8000}:8000"]             # direct access for local runs; remove when behind Caddy only
+  caddy:
+    image: caddy:2
+    profiles: ["https"]                           # docker compose --profile https up, on the server only
+    restart: unless-stopped
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS:-localhost}
+    ports: ["80:80", "443:443"]
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+    depends_on: [app]
+volumes:
+  jobs:
+  caddy_data:

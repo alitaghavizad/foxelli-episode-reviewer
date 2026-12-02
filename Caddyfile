@@ -1,0 +1,13 @@
+# SITE_ADDRESS is the free hostname, for example 203-0-113-10.sslip.io (dashes, not dots, in the IP part).
+{$SITE_ADDRESS} {
+	encode gzip
+	request_body {
+		max_size 260MB
+	}
+	reverse_proxy app:8000 {
+		flush_interval -1
+		transport http {
+			read_timeout 15m
+		}
+	}
+}
